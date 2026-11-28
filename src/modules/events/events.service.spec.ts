@@ -16,7 +16,7 @@ const createMockRepo = () => ({
   count: jest.fn(() => Promise.resolve(0)),
 });
 
-describe('EventsService (Mantenimiento Correctivo)', () => {
+describe('EventsService', () => {
   let service: EventsService;
   let createRepo: ReturnType<typeof createMockRepo>;
   let updateRepo: ReturnType<typeof createMockRepo>;
@@ -152,5 +152,30 @@ describe('EventsService (Mantenimiento Correctivo)', () => {
     expect(events.map((e) => e.id)).toEqual([1, 3, 2, 4]);
     expect(events.every((e) => typeof e.occurredAt === 'string')).toBe(true);
     expect(events[0].occurredAt).toBe('2026-11-27T03:50:00.000Z');
+  });
+
+  it('includes QUERY events in the statistics and total', async () => {
+    createRepo.count.mockResolvedValue(3);
+    updateRepo.count.mockResolvedValue(5);
+    deleteRepo.count.mockResolvedValue(2);
+    queryRepo.count.mockResolvedValue(7);
+
+    await expect(service.getStats()).resolves.toEqual({
+      create: 3,
+      update: 5,
+      delete: 2,
+      query: 7,
+      total: 17,
+    });
+  });
+
+  it('returns zero for each statistic when there are no events', async () => {
+    await expect(service.getStats()).resolves.toEqual({
+      create: 0,
+      update: 0,
+      delete: 0,
+      query: 0,
+      total: 0,
+    });
   });
 });
